@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>דאבל טריוויה 🎯 | משחק זיכרון וטריוויה</title>
+  <meta name="description" content="דאבל טריוויה - שילוב של משחק זיכרון ומשחק טריוויה בעברית למשחק יחיד, קבוצות, נגד המחשב או אונליין עם חברים.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">דלג לתוכן הראשי</a>
+
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🎯</span>
+      <span class="brand-name">דאבל טריוויה</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="sound-toggle-btn" class="btn btn-ghost btn-sm" aria-pressed="false">
+        🔊 סאונד פועל
+      </button>
+      <button type="button" id="exit-game-btn" class="btn btn-danger-outline btn-sm" hidden>
+        יציאה לתפריט
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-container" tabindex="-1">
+    <!-- מסך פתיחה והגדרות -->
+    <section id="setup-screen" class="screen active" aria-labelledby="setup-title">
+      <div class="hero-card">
+        <h1 id="setup-title" class="hero-title">דאבל טריוויה 🎯</h1>
+        <p class="hero-subtitle">הפכו זוג קלפים תואם, ענו נכון על שאלת הטריוויה והשאירו את הזוג והתור אצלכם!</p>
+
+        <div id="resume-container" class="resume-banner" hidden>
+          <div class="resume-info">
+            <strong>נמצא משחק שמור!</strong>
+            <span id="resume-details"></span>
+          </div>
+          <div class="resume-actions">
+            <button type="button" id="resume-game-btn" class="btn btn-accent">
+              🔄 המשך משחק שנשמר
+            </button>
+            <button type="button" id="discard-save-btn" class="btn btn-ghost btn-sm" aria-label="מחק משחק שמור">
+              🗑️ מחק
+            </button>
+          </div>
+        </div>
+
+        <form id="setup-form" class="setup-grid" novalidate>
+          <!-- מצב משחק -->
+          <fieldset class="setup-section">
+            <legend class="section-label">1. בחרו מצב משחק</legend>
+            <div class="segmented-control" role="radiogroup" aria-label="מצב משחק">
+              <input type="radio" name="game-mode" id="mode-local" value="local" checked>
+              <label for="mode-local">🕹️ משחק רגיל</label>
+
+              <input type="radio" name="game-mode" id="mode-bot" value="bot">
+              <label for="mode-bot">🤖 נגד המחשב</label>
+
+              <input type="radio" name="game-mode" id="mode-online" value="online">
+              <label for="mode-online">🌐 אונליין עם חברים</label>
+            </div>
+
+            <!-- אפשרויות משחק רגיל -->
+            <div id="local-options" class="sub-options">
+              <div class="field-row">
+                <label for="player-count-select">מספר שחקנים / קבוצות:</label>
+                <select id="player-count-select" class="form-control">
+                  <option value="1">1 (לבד)</option>
+                  <option value="2" selected>2 קבוצות</option>
+                  <option value="3">3 קבוצות</option>
+                  <option value="4">4 קבוצות</option>
+                </select>
+              </div>
+              <div id="team-names-container" class="team-names-grid"></div>
+            </div>
+
+            <!-- אפשרויות נגד בוט -->
+            <div id="bot-options" class="sub-options" hidden>
+              <div class="field-row">
+                <label for="bot-player-name">השם שלך:</label>
+                <input type="text" id="bot-player-name" class="form-control" value="שחקן 1" maxlength="20" autocomplete="name">
+              </div>
+              <div class="field-row">
+                <label for="bot-difficulty-select">רמת קושי של הבוט:</label>
+                <select id="bot-difficulty-select" class="form-control">
+                  <option value="easy">🟢 קל (60% טריוויה, 20% זיכרון)</option>
+                  <option value="medium" selected>🟡 בינוני (85% טריוויה, 50% זיכרון)</option>
+                  <option value="hard">🔴 קשה (98% טריוויה, 85% זיכרון)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- אפשרויות אונליין -->
+            <div id="online-options" class="sub-options" hidden>
+              <div class="field-row">
+                <label for="online-player-name">השם שלך במשחק:</label>
+                <input type="text" id="online-player-name" class="form-control" value="שחקן" maxlength="20" autocomplete="name">
+              </div>
+              <div class="online-role-tabs">
+                <button type="button" id="online-host-tab" class="btn btn-primary btn-sm">🏠 צור חדר (מארח)</button>
+                <button type="button" id="online-guest-tab" class="btn btn-secondary btn-sm">🚪 הצטרף לחדר (אורח)</button>
+              </div>
+              <div id="online-guest-join" class="guest-join-box" hidden>
+                <label for="room-code-input">קוד חדר (4 ספרות):</label>
+                <div class="join-input-row">
+                  <input type="text" id="room-code-input" class="form-control code-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234">
+                  <button type="button" id="join-room-btn" class="btn btn-accent">הצטרף</button>
+                </div>
+              </div>
+              <p id="online-status-note" class="hint-text">
+                במצב מארח: בחרו נושא וכמות זוגות למטה ולחצו "צור חדר אונליין".
+              </p>
+            </div>
+          </fieldset>
+
+          <!-- קטגוריה ותת-נושא -->
+          <fieldset class="setup-section">
+            <legend class="section-label">2. בחרו נושא ותת-קטגוריה</legend>
+            <div class="field-row">
+              <label for="category-select">קטגוריה ראשית:</label>
+              <select id="category-select" class="form-control"></select>
+            </div>
+            <div id="subcategory-row" class="field-row">
+              <label for="subcategory-select">תת-נושא:</label>
+              <select id="subcategory-select" class="form-control"></select>
+            </div>
+            <div id="topic-meta-badge" class="topic-badge" aria-live="polite"></div>
+          </fieldset>
+
+          <!-- גודל לוח -->
+          <fieldset class="setup-section">
+            <legend class="section-label">3. גודל הלוח (כמות זוגות)</legend>
+            <div class="pairs-selector" role="radiogroup" aria-label="כמות זוגות">
+              <input type="radio" name="pairs-count" id="pairs-5" value="5">
+              <label for="pairs-5">5 זוגות<small>(10 קלפים)</small></label>
+
+              <input type="radio" name="pairs-count" id="pairs-10" value="10">
+              <label for="pairs-10">10 זוגות<small>(20 קלפים)</small></label>
+
+              <input type="radio" name="pairs-count" id="pairs-20" value="20" checked>
+              <label for="pairs-20">20 זוגות<small>(40 קלפים)</small></label>
+
+              <input type="radio" name="pairs-count" id="pairs-30" value="30">
+              <label for="pairs-30">30 זוגות<small>(60 קלפים)</small></label>
+
+              <input type="radio" name="pairs-count" id="pairs-40" value="40">
+              <label for="pairs-40">40 זוגות<small>(80 קלפים)</small></label>
+
+              <input type="radio" name="pairs-count" id="pairs-50" value="50">
+              <label for="pairs-50">50 זוגות<small>(100 קלפים)</small></label>
+            </div>
+          </fieldset>
+
+          <div class="start-action-wrap">
+            <button type="submit" id="start-game-btn" class="btn btn-primary btn-lg">
+              🚀 התחל משחק!
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- לובי אונליין -->
+    <section id="lobby-screen" class="screen" aria-labelledby="lobby-title" hidden>
+      <div class="hero-card lobby-card">
+        <h2 id="lobby-title">🌐 חדר המתנה למשחק</h2>
+        <div class="room-code-display">
+          <span>קוד החדר לשיתוף:</span>
+          <strong id="lobby-room-code" class="big-code">----</strong>
+          <button type="button" id="copy-room-code-btn" class="btn btn-ghost btn-sm">📋 העתק קוד</button>
+        </div>
+        <div id="lobby-game-info" class="lobby-meta"></div>
+        <div class="lobby-players-box">
+          <h3>שחקנים בחדר:</h3>
+          <ul id="lobby-players-list" class="lobby-players-list"></ul>
+        </div>
+        <div class="lobby-actions">
+          <button type="button" id="host-start-online-btn" class="btn btn-primary btn-lg" hidden>
+            🚀 התחל משחק לכולם!
+          </button>
+          <p id="guest-waiting-msg" class="hint-text" hidden>ממתין שהמארח יתחיל את המשחק...</p>
+          <button type="button" id="leave-lobby-btn" class="btn btn-danger-outline">צא מהחדר</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- מסך המשחק -->
+    <section id="game-screen" class="screen" aria-label="לוח המשחק" hidden>
+      <div class="game-hud">
+        <div id="turn-banner" class="turn-banner" aria-live="polite">
+          תור: <strong id="current-turn-name"></strong>
+        </div>
+        <div class="game-progress">
+          <span>זוגות שנמצאו: <strong id="pairs-found-count">0</strong> / <strong id="pairs-total-count">0</strong></span>
+          <span id="online-room-pill" class="room-pill" hidden>חדר: <strong id="hud-room-code"></strong></span>
+        </div>
+      </div>
+
+      <div id="scoreboard" class="scoreboard" aria-label="לוח תוצאות"></div>
+
+      <div id="streak-toast" class="streak-toast" aria-live="assertive" hidden></div>
+
+      <div id="game-board" class="game-board" role="grid" aria-label="לוח קלפי הזיכרון"></div>
+    </section>
+
+    <!-- מסך סיום ופודיום -->
+    <section id="end-screen" class="screen" aria-labelledby="end-title" hidden>
+      <div class="hero-card end-card">
+        <h2 id="end-title" class="end-title">🏆 המשחק הסתיים!</h2>
+        <div id="podium-container" class="podium-container" aria-live="polite"></div>
+        <div id="final-stats-table-wrap" class="stats-table-wrap"></div>
+
+        <form id="feedback-form" class="feedback-box">
+          <h3>⭐ נהניתם? דרגו את המשחק!</h3>
+          <div class="star-rating" role="radiogroup" aria-label="דירוג כוכבים">
+            <input type="radio" name="rating" id="star-5" value="5"><label for="star-5" title="5 כוכבים">★</label>
+            <input type="radio" name="rating" id="star-4" value="4"><label for="star-4" title="4 כוכבים">★</label>
+            <input type="radio" name="rating" id="star-3" value="3"><label for="star-3" title="3 כוכבים">★</label>
+            <input type="radio" name="rating" id="star-2" value="2"><label for="star-2" title="2 כוכבים">★</label>
+            <input type="radio" name="rating" id="star-1" value="1"><label for="star-1" title="1 כוכב">★</label>
+          </div>
+          <label for="feedback-text" class="visually-hidden">הערות והצעות לשיפור</label>
+          <textarea id="feedback-text" class="form-control" rows="2" placeholder="יש לכם רעיון לשאלה חדשה או הערה? כתבו לנו כאן..."></textarea>
+          <div class="feedback-actions">
+            <button type="submit" id="send-feedback-btn" class="btn btn-secondary">שלח משוב</button>
+            <span id="feedback-status" class="hint-text" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div class="end-actions">
+          <button type="button" id="play-again-btn" class="btn btn-primary btn-lg">🔄 משחק חדש</button>
+        </div>
+
+        <footer class="credits-footer">
+          נכתב ע״י שלי, ערן ומעיין 👑
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- חלון טריוויה (Native Modal Dialog) -->
+  <dialog id="trivia-dialog" class="trivia-dialog" closedby="none" aria-labelledby="trivia-dialog-title">
+    <div class="trivia-modal-inner">
+      <div class="trivia-header">
+        <div class="trivia-header-badges">
+          <span class="match-pill">🎯 נמצא זוג!</span>
+          <span id="mercy-badge" class="mercy-pill" hidden>🛟 גלגל הצלה: זמן חופשי (∞)</span>
+        </div>
+        <div id="trivia-timer" class="timer-pill" aria-live="off">⏱️ <span id="timer-seconds">15</span></div>
+        <button type="button" id="trivia-close-x-btn" class="dialog-close-x" aria-label="סגור חלון ולמד את התשובה" hidden>✕</button>
+      </div>
+
+      <h1 id="trivia-dialog-title" class="trivia-pair-title">שאלת טריוויה</h1>
+
+      <!-- שלב 1: לחיצה להצגת השאלה -->
+      <div id="trivia-pre-reveal" class="trivia-pre-reveal">
+        <p class="pre-reveal-text">מוכנים? לחצו כדי לחשוף את השאלה ולהפעיל את הטיימר!</p>
+        <button type="button" id="reveal-question-btn" class="btn btn-primary btn-lg" autofocus>
+          👁️ הצג שאלה והפעל טיימר
+        </button>
+      </div>
+
+      <!-- שלב 2: השאלה והאפשרויות -->
+      <div id="trivia-question-stage" class="trivia-question-stage" hidden>
+        <p id="trivia-question-text" class="question-text"></p>
+        <div id="trivia-options" class="options-grid"></div>
+        <div id="trivia-feedback-banner" class="feedback-banner" aria-live="polite" hidden>
+          <p id="trivia-result-msg" class="result-msg"></p>
+          <p id="trivia-explanation" class="explanation-text"></p>
+          <button type="button" id="learning-continue-btn" class="btn btn-primary" hidden>הבנתי, המשך במשחק</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
