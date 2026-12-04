@@ -277,7 +277,7 @@ function updateStartButtonLabel() {
 
 async function loadQuestionsForSelection(categoryId, subtopicId, desiredPairs) {
   const cat = getCategoryById(categoryId);
-  const sub = getSubtopicById(category, subtopicId);
+  const sub = getSubtopicById(cat, subtopicId);
 
   const primaryMod = await import(`../${sub.file}`);
   let pool = Array.isArray(primaryMod.default) ? [...primaryMod.default] : [];
@@ -748,7 +748,7 @@ function revealQuestionStage() {
   question.options.forEach((optText, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'option-btn';
+    btn.className = `option-btn opt-color-${idx % 4}`;
     btn.textContent = optText;
     btn.disabled = !canAnswer;
     btn.addEventListener('click', () => {
