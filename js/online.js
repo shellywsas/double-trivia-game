@@ -4,7 +4,7 @@ let firebaseModules = null;
 let dbInstance = null;
 
 async function ensureFirebase() {
-  if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL) {
+  if (!FIREBASE_CONFIG.apiKey || (!FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.projectId)) {
     throw new Error('כדי לשחק אונליין יש להגדיר את פרטי ה-Firebase Realtime Database בקובץ js/config.js.');
   }
 

@@ -9,19 +9,18 @@ export const TIMERS = {
   serious: 30,
 };
 
-// הוסיפו כאן את פרטי ה-Firebase Realtime Database שלכם כדי להפעיל משחק אונליין
+// פרטי ה-Firebase Realtime Database מהפרויקט המקורי
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  databaseURL: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyD-YOSA2nOwB_knR7bPLLkZ93teAsspU_0',
+  authDomain: 'doubletriviaonline.firebaseapp.com',
+  projectId: 'doubletriviaonline',
+  storageBucket: 'doubletriviaonline.firebasestorage.app',
+  messagingSenderId: '481045312726',
+  appId: '1:481045312726:web:af9af75ff5d5d96534c577',
 };
 
-// כתובת Google Apps Script אופציונלית לשליחת משוב ואנליטיקה ל-Google Sheets
-export const FEEDBACK_SCRIPT_URL = '';
+// כתובת Google Apps Script לשליחת משוב ואנליטיקה ל-Google Sheets
+export const FEEDBACK_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwfV4K48iRLCJ7B25kmuMmMZbnBw4Z5w1KBizf9_3rd7kMmD3PBuFMkeXlHg6--xT0H/exec';
 
 const SHARED_ICONS = [
   '🌟', '🎯', '🚀', '🔥', '💎', '🌈', '⚡', '🎨', '🧩', '🏆',
