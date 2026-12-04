@@ -818,6 +818,8 @@ function evaluateTriviaAnswer(selectedIndex, timedOut) {
       btn.classList.add('correct');
     } else if (idx === selectedIndex) {
       btn.classList.add('wrong');
+    } else {
+      btn.classList.add('dimmed');
     }
   });
 
